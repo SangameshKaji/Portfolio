@@ -16,8 +16,10 @@ function Login() {
     setError("");
 
     try {
+      const API = process.env.REACT_APP_API_URL;
+
       const res = await axios.post(
-        "http://localhost:8000/api/auth/login",
+        `${API}/api/auth/login`,
         { email, password }
       );
 
