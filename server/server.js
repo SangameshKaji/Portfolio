@@ -7,12 +7,15 @@ dotenv.config();
 
 const app = express();
 
-app.use(cors());
-app.use(express.json());
+app.use(cors({
+  origin: [
+    "http://localhost:3000",
+    "https://sangamesh-kaji-portfolio.vercel.app/"
+  ],
+  credentials: true
+}));
 
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log("MongoDB Connected✅"))
-  .catch((err) => console.log(err));
+app.use(express.json());
 
 const authRoutes = require("./routes/authRoutes");
 const projectRoutes = require("./routes/projectRoutes");
@@ -20,6 +23,15 @@ const projectRoutes = require("./routes/projectRoutes");
 app.use("/api/auth", authRoutes);
 app.use("/api/projects", projectRoutes);
 
-app.listen(8000, () => {
-  console.log("Server running on port 8000");
-});
+// ✅ IMPORTANT CHANGE HERE
+mongoose.connect(process.env.MONGO_URI)
+  .then(() => {
+    console.log("MongoDB Connected✅");
+
+    app.listen(5000, () => {
+      console.log("Server running on port 5000");
+    });
+  })
+  .catch((err) => {
+    console.error("Mongo Error:", err);
+  });
